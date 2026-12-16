@@ -82,7 +82,11 @@ def test_register_search_pdf_and_idor_isolation(isolated_client: TestClient) -> 
         follow_redirects=False,
     )
     assert reg1.status_code == 303
-    assert isolated_client.get("/").status_code == 200
+    dash_html = isolated_client.get("/")
+    assert dash_html.status_code == 200
+    assert "OSINT Hub" in dash_html.text
+    assert "alice_admin" in dash_html.text
+    assert "/history/ s.id" not in dash_html.text
 
     search_resp = isolated_client.post(
         "/search",
@@ -92,8 +96,12 @@ def test_register_search_pdf_and_idor_isolation(isolated_client: TestClient) -> 
     assert search_resp.status_code == 303
     history_location = search_resp.headers["location"]
     assert history_location.startswith("/history/")
-    assert isolated_client.get("/history").status_code == 200
-    assert isolated_client.get(history_location).status_code == 200
+    hist_html = isolated_client.get("/history")
+    assert hist_html.status_code == 200
+    assert history_location in hist_html.text
+    detail_html = isolated_client.get(history_location)
+    assert detail_html.status_code == 200
+    assert "target_user" in detail_html.text
 
     pdf_resp = isolated_client.get(f"{history_location}/pdf")
     assert pdf_resp.status_code == 200

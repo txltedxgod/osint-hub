@@ -1,29 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %} app_name {% endblock %}</title>
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('osint_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        var l = localStorage.getItem('osint_lang');
+        if (l === 'uk' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/">
-      <span class="brand-mark">◉</span>  app_name 
-      <span class="brand-ver">v app_version </span>
+      <svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>{{ app_name }}</span>
+      <span class="brand-ver">v{{ app_version }}</span>
     </a>
-    <nav class="nav">
+    <nav class="nav" aria-label="Main navigation">
       {% if user %}
-        <a href="/">Dashboard</a>
-        <a href="/history">History</a>
+        <a href="/" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="/history" data-i18n="nav_history">History</a>
         <span class="nav-user">
-           user.username {% if user.is_admin %} <span class="badge badge-admin">admin</span>{% endif %}
+          {{ user.username }}{% if user.is_admin %} <span class="badge badge-admin">admin</span>{% endif %}
         </span>
-        <a class="btn btn-ghost" href="/logout">Logout</a>
+        <a class="btn btn-ghost" href="/logout" data-i18n="nav_logout">Logout</a>
       {% else %}
-        <a href="/login">Login</a>
-        <a class="btn btn-primary" href="/register">Register</a>
+        <a href="/login" data-i18n="nav_login">Login</a>
+        <a class="btn btn-primary" href="/register" data-i18n="nav_register">Register</a>
       {% endif %}
+      <button type="button" class="btn btn-ghost btn-sm" id="langToggle" aria-label="Switch language">EN</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="themeToggle" aria-label="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
     </nav>
   </header>
 
@@ -32,8 +47,158 @@
   </main>
 
   <footer class="footer">
-    <span> app_name  v app_version </span>
-    <span>For authorized OSINT research only.</span>
+    <span>{{ app_name }} v{{ app_version }}</span>
+    <span data-i18n="footer_note">For authorized OSINT research only.</span>
   </footer>
+
+  <script>
+    (function () {
+      var dict = {
+        en: {
+          nav_dashboard: 'Dashboard',
+          nav_history: 'History',
+          nav_logout: 'Logout',
+          nav_login: 'Login',
+          nav_register: 'Register',
+          footer_note: 'For authorized OSINT research only.',
+          hero_title: 'Username Intelligence',
+          hero_sub: 'Search a username across hundreds of sites with Sherlock & Maigret.',
+          stat_recent: 'Recent searches',
+          stat_found: 'Accounts found',
+          stat_engines: 'Engines online',
+          new_lookup: 'New lookup',
+          no_engines: 'No engines detected on the server. Install Sherlock / Maigret (they ship in the Docker image).',
+          target_username: 'Target username',
+          run_search: 'Run search',
+          searching: 'Scanning engines...',
+          scan_hint: 'Scans can take a minute or two depending on the engines and timeouts.',
+          recent_searches: 'Recent searches',
+          view_all: 'View all',
+          col_username: 'Username',
+          col_engines: 'Engines',
+          col_found: 'Found',
+          col_date: 'Date',
+          col_status: 'Status',
+          col_actions: 'Actions',
+          open: 'Open',
+          empty_recent: 'No searches yet. Run your first lookup above.',
+          history_title: 'Search history',
+          empty_history: 'No searches recorded yet.',
+          delete_btn: 'Delete',
+          export_pdf: 'Export PDF',
+          back: 'Back',
+          no_accounts: 'No accounts were found for this username.',
+          sign_in: 'Sign in',
+          sign_in_sub: 'Welcome back. Log in to run OSINT lookups.',
+          username_lbl: 'Username',
+          password_lbl: 'Password',
+          repeat_password_lbl: 'Repeat password',
+          log_in: 'Log in',
+          no_account: 'No account?',
+          create_one: 'Create one',
+          create_account: 'Create account',
+          first_admin_note: 'The first account created becomes the administrator.',
+          register_btn: 'Register',
+          already_reg: 'Already registered?'
+        },
+        uk: {
+          nav_dashboard: 'Огляд',
+          nav_history: 'Історія',
+          nav_logout: 'Вийти',
+          nav_login: 'Увійти',
+          nav_register: 'Реєстрація',
+          footer_note: 'Лише для авторизованих OSINT-досліджень.',
+          hero_title: 'Пошук за нікнеймом',
+          hero_sub: 'Перевіряйте наявність імені користувача на сотнях сайтів через Sherlock та Maigret.',
+          stat_recent: 'Останні пошуки',
+          stat_found: 'Знайдено акаунтів',
+          stat_engines: 'Активні рушії',
+          new_lookup: 'Новий пошук',
+          no_engines: 'На сервері не знайдено жодного рушія. Встановіть Sherlock або Maigret (вони є в Docker-образі).',
+          target_username: 'Цільове ім’я користувача',
+          run_search: 'Запустити пошук',
+          searching: 'Триває сканування...',
+          scan_hint: 'Сканування може тривати одну-дві хвилини залежно від рушіїв і таймаутів.',
+          recent_searches: 'Останні пошуки',
+          view_all: 'Усі записи',
+          col_username: 'Користувач',
+          col_engines: 'Рушії',
+          col_found: 'Знайдено',
+          col_date: 'Дата',
+          col_status: 'Статус',
+          col_actions: 'Дії',
+          open: 'Відкрити',
+          empty_recent: 'Пошуків ще немає. Запустіть першу перевірку вище.',
+          history_title: 'Історія пошуків',
+          empty_history: 'Історія пошуків порожня.',
+          delete_btn: 'Видалити',
+          export_pdf: 'Експорт PDF',
+          back: 'Назад',
+          no_accounts: 'Для цього імені користувача акаунтів не знайдено.',
+          sign_in: 'Вхід',
+          sign_in_sub: 'Увійдіть, щоб запускати OSINT-пошук.',
+          username_lbl: 'Ім’я користувача',
+          password_lbl: 'Пароль',
+          repeat_password_lbl: 'Повторіть пароль',
+          log_in: 'Увійти',
+          no_account: 'Немає акаунту?',
+          create_one: 'Створити',
+          create_account: 'Створення акаунту',
+          first_admin_note: 'Перший створений акаунт стає адміністратором.',
+          register_btn: 'Зареєструватися',
+          already_reg: 'Вже зареєстровані?'
+        }
+      };
+
+      var langBtn = document.getElementById('langToggle');
+      var themeBtn = document.getElementById('themeToggle');
+
+      function getLang() {
+        try {
+          var v = localStorage.getItem('osint_lang');
+          return v === 'uk' ? 'uk' : 'en';
+        } catch (e) { return 'en'; }
+      }
+
+      function applyLang(lang) {
+        var safe = lang === 'uk' ? 'uk' : 'en';
+        try { localStorage.setItem('osint_lang', safe); } catch (e) {}
+        document.documentElement.lang = safe;
+        if (langBtn) langBtn.textContent = safe === 'uk' ? 'UA' : 'EN';
+        var t = dict[safe];
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (t[key]) el.textContent = t[key];
+        });
+      }
+
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          applyLang(getLang() === 'en' ? 'uk' : 'en');
+        });
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-theme') || 'light';
+          var next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('osint_theme', next); } catch (e) {}
+        });
+      }
+
+      document.querySelectorAll('.search-form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+          var btn = form.querySelector('button[type="submit"]');
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = dict[getLang()].searching;
+          }
+        });
+      });
+
+      applyLang(getLang());
+    })();
+  </script>
 </body>
 </html>

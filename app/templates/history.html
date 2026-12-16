@@ -1,28 +1,28 @@
 {% extends "base.html" %}
-{% block title %}History —  app_name {% endblock %}
+{% block title %}History — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>Search history</h1>
+  <h1 data-i18n="history_title">Search history</h1>
   {% if searches %}
   <table class="table">
-    <thead><tr><th>Username</th><th>Engines</th><th>Found</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <thead><tr><th data-i18n="col_username">Username</th><th data-i18n="col_engines">Engines</th><th data-i18n="col_found">Found</th><th data-i18n="col_status">Status</th><th data-i18n="col_date">Date</th><th data-i18n="col_actions">Actions</th></tr></thead>
     <tbody>
       {% for s in searches %}
       <tr>
-        <td><a href="/history/ s.id "> s.query </a></td>
-        <td>{% for t in s.tool_list %}<span class="badge"> t </span> {% endfor %}</td>
-        <td><strong> s.total_found </strong></td>
+        <td><a href="/history/{{ s.id }}">{{ s.query }}</a></td>
+        <td>{% for t in s.tool_list %}<span class="badge">{{ t }}</span> {% endfor %}</td>
+        <td><strong>{{ s.total_found }}</strong></td>
         <td>
           {% if s.status == 'completed' %}<span class="badge badge-ok">completed</span>
           {% elif s.status == 'partial' %}<span class="badge badge-warn">partial</span>
-          {% else %}<span class="badge badge-err"> s.status </span>{% endif %}
+          {% else %}<span class="badge badge-err">{{ s.status }}</span>{% endif %}
         </td>
-        <td class="muted"> s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else '' </td>
+        <td class="muted">{{ s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else '' }}</td>
         <td class="actions">
-          <a class="link" href="/history/ s.id ">Open</a>
-          <a class="link" href="/history/ s.id /pdf">PDF</a>
-          <form method="post" action="/history/ s.id /delete" onsubmit="return confirm('Delete this search?');">
-            <button class="link link-danger" type="submit">Delete</button>
+          <a class="link" href="/history/{{ s.id }}" data-i18n="open">Open</a>
+          <a class="link" href="/history/{{ s.id }}/pdf">PDF</a>
+          <form method="post" action="/history/{{ s.id }}/delete" onsubmit="return confirm('Delete this search?');">
+            <button class="link link-danger" type="submit" data-i18n="delete_btn">Delete</button>
           </form>
         </td>
       </tr>
@@ -30,7 +30,7 @@
     </tbody>
   </table>
   {% else %}
-  <p class="muted">No searches recorded yet.</p>
+  <p class="muted" data-i18n="empty_history">No searches recorded yet.</p>
   {% endif %}
 </div>
 {% endblock %}
