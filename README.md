@@ -1,21 +1,74 @@
-# OSINT Hub
+# osint-hub
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/osint-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/osint-hub/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 A web application for username search across public platforms using **Sherlock** and **Maigret**, with multi-user authentication, query history, SQLite storage, and PDF report export.
 
-## Features
+## Highlights
 
-- **Authentication**: User registration and login with signed session cookies and PBKDF2-HMAC-SHA256 password hashing.
-- **Parallel engines**: Runs Sherlock and Maigret as separate processes; marks unavailable engines as offline without crashing.
-- **Query history & PDF export**: Stores search results in SQLite via async SQLAlchemy 2.0 (`aiosqlite`) and exports reports using `reportlab`.
+- **Focused Python codebase** — structured around `CONTRIBUTING.md`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
+- **HTTP API** — exposes `8` documented route(s) including `GET /health`.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CLI[Client / HTTP] --> API[FastAPI / App Entrypoint]
+    API --> SVC[Core Logic & Storage]
+```
+
+## Project layout
+
+```text
+CONTRIBUTING.md
+Dockerfile
+Makefile
+SECURITY.md
+app/ (__init__.py, config.py, database.py, dependencies.py...)
+data/
+docker-compose.yml
+docs/
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+tests/ (test_app_flows.py, test_security_and_search.py)
+```
 
 ## Quick start
 
 ```bash
-cp .env.example .env
-# set a strong SECRET_KEY
-docker compose up -d --build
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+### Docker Compose
+
+```bash
+docker compose up --build
+```
+
+## API endpoints
+
+- `GET /health`
+- `GET /register`
+- `POST /register`
+- `GET /login`
+- `POST /login`
+- `GET /logout`
+- `GET /{search_id}`
+- `GET /{search_id}/pdf`
+
+## Testing
+
+```bash
+ruff check .
+pytest -v tests/
 ```
 
 ## License
